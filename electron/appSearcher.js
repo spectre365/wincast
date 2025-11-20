@@ -100,7 +100,6 @@ class AppSearcher {
                             })
                         }
                     } catch (error) {
-                        // Skip invalid shortcuts
                     }
                 } else if (entry.name.endsWith('.exe')) {
                     const appName = entry.name.replace('.exe', '')
@@ -113,7 +112,6 @@ class AppSearcher {
                 }
             }
         } catch (error) {
-            // Can't read directory
         }
 
         return apps
@@ -177,38 +175,30 @@ class AppSearcher {
             let score = 0
             const lowerName = app.name.toLowerCase()
 
-            // Exact match
             if (lowerName === lowerQuery) {
                 score = 1000
             }
-            // Starts with query
             else if (lowerName.startsWith(lowerQuery)) {
                 score = 500
             }
-            // Contains query
             else if (lowerName.includes(lowerQuery)) {
                 score = 100
             }
-            // Keyword match
             else if (app.keywords && app.keywords.some(k => k.includes(lowerQuery))) {
                 score = 50
             }
-            // Fuzzy character match
             else if (this.fuzzyMatch(lowerName, lowerQuery)) {
                 score = 25
             }
-            // Levenshtein distance (typo tolerance)
             else {
                 const distance = this.levenshteinDistance(lowerName, lowerQuery)
                 const maxLength = Math.max(lowerName.length, lowerQuery.length)
                 const similarity = 1 - (distance / maxLength)
 
-                // Accept if similarity is above 60%
                 if (similarity > 0.6) {
                     score = Math.floor(similarity * 20)
                 }
 
-                // Also check individual words
                 const words = lowerName.split(/[\s-_]+/)
                 for (const word of words) {
                     const wordDistance = this.levenshteinDistance(word, lowerQuery)

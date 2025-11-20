@@ -14,7 +14,6 @@ class SnippetsManager {
             const data = await fs.readFile(this.snippetsFile, 'utf8')
             this.snippets = JSON.parse(data)
         } catch (error) {
-            // File doesn't exist yet, create with default snippets
             this.snippets = [
                 {
                     id: '1',

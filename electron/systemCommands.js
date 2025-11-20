@@ -1,10 +1,8 @@
-// System command handlers for Windows
 const { exec } = require('child_process')
 const { promisify } = require('util')
 const execAsync = promisify(exec)
 
 class SystemCommands {
-    // Open applications
     static async openCalculator() {
         return execAsync('calc.exe')
     }
@@ -14,7 +12,6 @@ class SystemCommands {
     }
 
     static async openTerminal() {
-        // Try Windows Terminal first, fallback to PowerShell
         try {
             return await execAsync('wt.exe')
         } catch {
@@ -34,7 +31,6 @@ class SystemCommands {
         return execAsync(`code ${path}`)
     }
 
-    // System settings
     static async openSystemSettings() {
         return execAsync('start ms-settings:')
     }
@@ -47,7 +43,6 @@ class SystemCommands {
         return execAsync('taskmgr.exe')
     }
 
-    // Quick actions
     static async emptyRecycleBin() {
         const script = 'Clear-RecycleBin -Force -ErrorAction SilentlyContinue'
         return execAsync(`powershell -Command "${script}"`)
@@ -69,24 +64,20 @@ class SystemCommands {
         return execAsync('shutdown /r /t 0')
     }
 
-    // Run custom command
     static async runCommand(command) {
         return execAsync(command)
     }
 
-    // Search web
     static async searchWeb(query) {
         const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}`
         return execAsync(`start ${searchUrl}`)
     }
 
-    // Search files (using Windows Search)
     static async searchFiles(query) {
         const searchQuery = `search-ms:query=${encodeURIComponent(query)}`
         return execAsync(`start "${searchQuery}"`)
     }
 
-    // Open recent files
     static async openRecentFiles() {
         return execAsync('explorer.exe shell:Recent')
     }

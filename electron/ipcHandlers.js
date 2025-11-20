@@ -14,9 +14,8 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
 
   ipcMain.handle('get-system-locale', () => {
     const { app } = require('electron')
-    const locale = app.getLocale() // e.g., 'pt-BR', 'en-US', 'es-ES'
+    const locale = app.getLocale()
 
-    // Map locale to currency code
     const localeToCurrency = {
       'pt-BR': 'BRL',
       'pt-PT': 'EUR',
@@ -51,14 +50,12 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
     return { locale, currency }
   })
 
-
   ipcMain.handle('list-gemini-models', async (event) => {
     try {
       if (!geminiApiKey) {
         return { success: false, error: 'Gemini API key not set' }
       }
 
-      // Fetch available models using REST API
       const https = require('https')
       const url = `https://generativelanguage.googleapis.com/v1/models?key=${geminiApiKey}`
 
@@ -98,9 +95,7 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
 
       const genAI = new GoogleGenerativeAI(geminiApiKey)
 
-      // Helper function to generate content with retry logic
       const generateWithRetry = async (modelName, maxRetries = 3) => {
-        // Remove 'models/' prefix if present
         const cleanModelName = modelName.replace(/^models\//, '')
         const model = genAI.getGenerativeModel({ model: cleanModelName })
 
@@ -118,7 +113,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
             )
 
             if (isServiceUnavailable && attempt < maxRetries) {
-              // Wait before retrying (exponential backoff)
               const waitTime = Math.min(1000 * Math.pow(2, attempt - 1), 5000)
               await new Promise(resolve => setTimeout(resolve, waitTime))
               continue
@@ -129,7 +123,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
         }
       }
 
-      // First, try to fetch available models
       let availableModels = []
       try {
         const https = require('https')
@@ -163,7 +156,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
         console.log('Could not fetch model list, using defaults:', fetchError.message)
       }
 
-      // Use available models if fetched, otherwise use defaults
       const modelsToTry = availableModels.length > 0
         ? availableModels
         : [
@@ -188,12 +180,10 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
           lastError = error
           console.log(`Model ${modelName} failed:`, error.message)
 
-          // If model not found, try next one
           if (error.message && (error.message.includes('not found') || error.message.includes('404'))) {
             continue
           }
 
-          // If it's a service error, provide user-friendly message
           if (error.message && (error.message.includes('503') || error.message.includes('overloaded'))) {
             return {
               success: false,
@@ -201,12 +191,10 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
             }
           }
 
-          // For other errors, break and return the error
           break
         }
       }
 
-      // If all models failed, provide detailed error
       const errorMsg = lastError ? lastError.message : 'Unknown error'
       return {
         success: false,
@@ -215,7 +203,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
     } catch (error) {
       console.error('Gemini API error:', error)
 
-      // Provide user-friendly error messages
       let errorMessage = error.message || 'An unknown error occurred'
 
       if (errorMessage.includes('503') || errorMessage.includes('overloaded')) {
@@ -230,13 +217,11 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
     }
   })
 
-  // Currency Conversion Handler
   const currencyCache = new Map()
-  const CACHE_DURATION = 60 * 60 * 1000 // 1 hour in milliseconds
+  const CACHE_DURATION = 60 * 60 * 1000
 
   ipcMain.handle('convert-currency', async (event, { amount, fromCurrency, toCurrency }) => {
     try {
-      // Validate inputs
       if (!amount || !fromCurrency || !toCurrency) {
         return { success: false, error: 'Missing required parameters' }
       }
@@ -245,7 +230,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
         return { success: false, error: 'Invalid amount' }
       }
 
-      // Check cache first
       const cacheKey = `${fromCurrency}_${toCurrency}`
       const cached = currencyCache.get(cacheKey)
 
@@ -263,7 +247,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
         }
       }
 
-      // Make API call to Frankfurter
       const https = require('https')
       const url = `https://api.frankfurter.app/latest?amount=${amount}&from=${fromCurrency}&to=${toCurrency}`
 
@@ -283,7 +266,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
                 const convertedAmount = json.rates[toCurrency]
                 const rate = convertedAmount / amount
 
-                // Cache the exchange rate
                 currencyCache.set(cacheKey, {
                   rate: rate,
                   timestamp: Date.now()
@@ -301,7 +283,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
                   cached: false
                 })
               } else if (json.message) {
-                // API returned an error message
                 resolve({ success: false, error: json.message })
               } else {
                 resolve({ success: false, error: 'Invalid response from currency API' })
@@ -320,7 +301,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
     }
   })
 
-  // Clipboard History Handlers
   ipcMain.handle('get-clipboard-history', (event, limit) => {
     try {
       if (!clipboardManager) {
@@ -405,7 +385,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
     }
   })
 
-  // Window Management Handler
   ipcMain.handle('resize-window', async (event, preset) => {
     try {
       if (!windowManager) {
@@ -459,7 +438,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
           }
           break
 
-        // New system commands
         case 'open-explorer':
           exec('explorer.exe')
           break
@@ -520,7 +498,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
     }
   })
 
-  // Snippets management - REAL IMPLEMENTATION
   ipcMain.handle('get-snippets', () => {
     try {
       const snippets = snippetsManager.getAll()
@@ -566,7 +543,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
     }
   })
 
-  // File search - REAL IMPLEMENTATION
   ipcMain.handle('search-files', async (event, query) => {
     try {
       const files = await fileSearcher.searchFiles(query, 20)
@@ -604,7 +580,6 @@ const registerIpcHandlers = ({ ipcMain, nativeTheme, shell, initialGeminiApiKey,
     }
   })
 
-  // App search - REAL IMPLEMENTATION
   ipcMain.handle('search-apps', (event, query) => {
     try {
       const apps = appSearcher.search(query)

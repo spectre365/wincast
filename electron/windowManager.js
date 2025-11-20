@@ -1,4 +1,3 @@
-// Simple window management for Windows using PowerShell commands
 const { exec } = require('child_process')
 const util = require('util')
 const execPromise = util.promisify(exec)
@@ -14,7 +13,6 @@ class WindowManager {
         }
 
         try {
-            // Get active window using PowerShell
             const script = `
         Add-Type @"
           using System;
@@ -63,7 +61,6 @@ class WindowManager {
         }
 
         try {
-            // Get screen dimensions
             const screenScript = `
         Add-Type -AssemblyName System.Windows.Forms
         $screen = [System.Windows.Forms.Screen]::PrimaryScreen
@@ -140,7 +137,6 @@ class WindowManager {
                     return { success: false, error: 'Unknown preset' }
             }
 
-            // Move and resize window using PowerShell
             const moveScript = `
         Add-Type @"
           using System;

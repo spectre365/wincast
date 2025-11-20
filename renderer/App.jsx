@@ -2,8 +2,6 @@ import React, { useEffect, useMemo, useState, useCallback } from 'react'
 import Fuse from 'fuse.js'
 import ReactMarkdown from 'react-markdown'
 
-
-
 const commands = [
   {
     id: 'continue-conversation',
@@ -29,7 +27,6 @@ const commands = [
     icon: '🔍',
     action: 'Enter'
   },
-  // Clipboard & Snippets
   {
     id: 'clipboard-history',
     title: 'Clipboard History',
@@ -46,7 +43,6 @@ const commands = [
     icon: '✂️',
     action: 'Enter'
   },
-  // Apps & Programs
   {
     id: 'open-calculator',
     title: 'Calculator',
@@ -95,7 +91,6 @@ const commands = [
     icon: '💙',
     action: 'Enter'
   },
-  // System Settings
   {
     id: 'system-settings',
     title: 'System Settings',
@@ -120,7 +115,6 @@ const commands = [
     icon: '📊',
     action: 'Enter'
   },
-  // Scripts & Commands
   {
     id: 'run-command',
     title: 'Run Command',
@@ -137,7 +131,6 @@ const commands = [
     icon: '�',
     action: 'Enter'
   },
-  // Window Management
   {
     id: 'window-left-half',
     title: 'Window: Left Half',
@@ -170,7 +163,6 @@ const commands = [
     icon: '⊡',
     action: 'Enter'
   },
-  // Quick Actions
   {
     id: 'empty-trash',
     title: 'Empty Recycle Bin',
@@ -213,14 +205,11 @@ const commands = [
   }
 ]
 
-// Helper function to safely evaluate mathematical expressions
 const evaluateMath = (expression) => {
   try {
-    // Remove any non-math characters except numbers, operators, and spaces
     const cleanExpr = expression.replace(/[^0-9+\-*/().\s]/g, '')
     if (!cleanExpr.trim()) return null
 
-    // Use Function constructor for safe evaluation
     const result = Function(`"use strict"; return (${cleanExpr})`)()
     return typeof result === 'number' && !isNaN(result) ? result : null
   } catch {
@@ -228,27 +217,19 @@ const evaluateMath = (expression) => {
   }
 }
 
-// Helper function to format numbers
 const formatNumber = (num) => {
   if (num % 1 === 0) return num.toString()
   return parseFloat(num.toFixed(10)).toString()
 }
 
-// Helper function to detect currency conversion queries
 const detectCurrencyConversion = (query, userCurrency = 'BRL') => {
   const trimmedQuery = query.trim().toLowerCase()
 
-  // Patterns to match currency conversions - more flexible
   const patterns = [
-    // "4 dolares", "4 dólares", "4 dollars", "4 dollar"
     /^(\d+(?:[.,]\d+)?)\s*(dolares?|dólares?|dollars?|dollar|usd)$/i,
-    // "4 eur", "4 euros", "4 euro"
     /^(\d+(?:[.,]\d+)?)\s*(euros?|euro|eur)$/i,
-    // "4 gbp", "4 pounds", "4 pound", "4 libras"
     /^(\d+(?:[.,]\d+)?)\s*(pounds?|pound|libras?|gbp)$/i,
-    // "4 jpy", "4 yen", "4 ienes"
     /^(\d+(?:[.,]\d+)?)\s*(yen|ienes?|jpy)$/i,
-    // Generic currency codes
     /^(\d+(?:[.,]\d+)?)\s*(usd|eur|gbp|jpy|cad|aud|chf|mxn|ars|cny|krw|rub|inr|brl|clp|cop|pen)$/i,
   ]
 
@@ -259,7 +240,6 @@ const detectCurrencyConversion = (query, userCurrency = 'BRL') => {
       const amount = parseFloat(amountStr)
       const currency = match[2]?.toLowerCase()
 
-      // Map common currency names to codes
       const currencyMap = {
         'dolares': 'USD', 'dollars': 'USD', 'dólares': 'USD', 'dólar': 'USD', 'dollar': 'USD', 'usd': 'USD',
         'euros': 'EUR', 'euro': 'EUR', 'eur': 'EUR',
@@ -276,7 +256,7 @@ const detectCurrencyConversion = (query, userCurrency = 'BRL') => {
       }
 
       const fromCurrency = currencyMap[currency] || currency.toUpperCase()
-      const toCurrency = userCurrency // Use system locale currency
+      const toCurrency = userCurrency
 
       if (!isNaN(amount) && amount > 0 && fromCurrency !== toCurrency) {
         return { amount, fromCurrency, toCurrency, originalQuery: query.trim() }
@@ -297,21 +277,19 @@ export default function App() {
   const [quickAnswerTime, setQuickAnswerTime] = useState(null)
   const [timeAgo, setTimeAgo] = useState('')
   const [isQuickAnswerLoading, setIsQuickAnswerLoading] = useState(false)
-  const [userCurrency, setUserCurrency] = useState('BRL') // Default to BRL
+  const [userCurrency, setUserCurrency] = useState('BRL')
   const [showClipboardHistory, setShowClipboardHistory] = useState(false)
   const [clipboardHistory, setClipboardHistory] = useState([])
   const [clipboardSearchQuery, setClipboardSearchQuery] = useState('')
-  const [conversationHistory, setConversationHistory] = useState([]) // Chat history
-  const [autoSubmitTimeout, setAutoSubmitTimeout] = useState(null) // Auto-submit timer
-  const [conversationInput, setConversationInput] = useState('') // Input for follow-up questions
-  const [installedApps, setInstalledApps] = useState([]) // Installed applications
-  const [showProgramSearch, setShowProgramSearch] = useState(false) // Show program search view
-  const [programSearchQuery, setProgramSearchQuery] = useState('') // Program search query
+  const [conversationHistory, setConversationHistory] = useState([])
+  const [autoSubmitTimeout, setAutoSubmitTimeout] = useState(null)
+  const [conversationInput, setConversationInput] = useState('')
+  const [installedApps, setInstalledApps] = useState([])
+  const [showProgramSearch, setShowProgramSearch] = useState(false)
+  const [programSearchQuery, setProgramSearchQuery] = useState('')
 
-  // Filter commands based on conversation history
   const availableCommands = useMemo(() => {
     return commands.filter(cmd => {
-      // Only show "Continue Conversation" if there's history
       if (cmd.id === 'continue-conversation') {
         return conversationHistory.length > 0
       }
@@ -327,7 +305,6 @@ export default function App() {
     includeScore: true
   }), [availableCommands])
 
-  // Load installed apps on mount with debounce
   useEffect(() => {
     let isMounted = true
     const loadApps = async () => {
@@ -353,11 +330,10 @@ export default function App() {
         }
       } catch (error) {
         console.error('❌ Error loading apps:', error)
-        setInstalledApps([]) // Set empty array on error
+        setInstalledApps([])
       }
     }
 
-    // Debounce app loading to avoid blocking UI
     const timeoutId = setTimeout(loadApps, 100)
 
     return () => {
@@ -366,7 +342,6 @@ export default function App() {
     }
   }, [])
 
-  // Fetch system locale and currency on mount
   useEffect(() => {
     const fetchLocale = async () => {
       if (window.electronAPI && window.electronAPI.getSystemLocale) {
@@ -384,8 +359,6 @@ export default function App() {
     fetchLocale()
   }, [])
 
-
-  // Debounced effect for quick AI answers
   useEffect(() => {
     if (!query || query.trim().length < 2) {
       setQuickAnswer(null)
@@ -394,13 +367,10 @@ export default function App() {
       return
     }
 
-    // Check for currency conversion FIRST - before math evaluation
     const currencyConversion = detectCurrencyConversion(query.trim(), userCurrency)
     if (currencyConversion) {
-      // Mostra loading imediatamente
       setIsQuickAnswerLoading(true)
 
-      // Mostra o input enquanto carrega
       setQuickAnswer({
         type: 'currency',
         input: `${currencyConversion.amount} ${currencyConversion.fromCurrency}`,
@@ -425,7 +395,6 @@ export default function App() {
             toCurrency: currencyConversion.toCurrency
           })
 
-          // Call the new currency conversion API
           const result = await window.electronAPI.convertCurrency({
             amount: currencyConversion.amount,
             fromCurrency: currencyConversion.fromCurrency,
@@ -435,7 +404,6 @@ export default function App() {
           console.log('Currency conversion result:', result)
 
           if (result.success && result.convertedAmount) {
-            // Format as Brazilian Real (R$XX,XX)
             const formatted = result.convertedAmount.toFixed(2).replace('.', ',')
 
             console.log('Setting quick answer with value:', formatted)
@@ -473,12 +441,11 @@ export default function App() {
         } finally {
           setIsQuickAnswerLoading(false)
         }
-      }, 300) // Reduced debounce to 300ms for faster response
+      }, 300)
 
       return () => clearTimeout(timeoutId)
     }
 
-    // Check for quick answers (calculations) - AFTER currency check
     const mathResult = evaluateMath(query.trim())
     if (mathResult !== null) {
       setQuickAnswer({
@@ -492,7 +459,6 @@ export default function App() {
       return
     }
 
-    // For other queries, fetch quick AI answer with debounce
     setIsQuickAnswerLoading(true)
     const timeoutId = setTimeout(async () => {
       if (!window.electronAPI) {
@@ -501,7 +467,6 @@ export default function App() {
       }
 
       try {
-        // Create a prompt that asks for a short, concise answer in Portuguese
         const quickPrompt = `Responda esta pergunta de forma breve e concisa, em no máximo 1-2 frases: ${query.trim()}`
         const result = await window.electronAPI.askAI(quickPrompt)
 
@@ -522,12 +487,11 @@ export default function App() {
       } finally {
         setIsQuickAnswerLoading(false)
       }
-    }, 500) // 500ms debounce
+    }, 500)
 
     return () => clearTimeout(timeoutId)
   }, [query, userCurrency])
 
-  // Memoize app search results for better performance
   const searchApps = useCallback((query) => {
     if (!query || !installedApps.length) {
       console.log('searchApps: No query or no apps loaded', { query, appsCount: installedApps.length })
@@ -564,7 +528,6 @@ export default function App() {
   useEffect(() => {
     if (!query) {
       setResults(availableCommands)
-      // Only close AI response if there's no conversation history
       if (conversationHistory.length === 0) {
         setShowAiResponse(false)
         setAiResponse('')
@@ -572,20 +535,15 @@ export default function App() {
       return
     }
 
-    // Check if query looks like an AI question (starts with question words or is long)
     const isAiQuery = query.length > 10 || /^(what|how|why|when|where|who|can|could|should|would|is|are|do|does|did|tell|explain|help|show)/i.test(query)
 
-    // Search in commands
     const commandResults = fuse.search(query).map(x => x.item)
 
-    // Search in installed apps
     const appResults = searchApps(query)
 
-    // Combine results: commands first, then apps
     let combinedResults = [...commandResults, ...appResults]
 
     if (isAiQuery && combinedResults.length > 0 && combinedResults[0].id === 'ask-ai') {
-      // Keep AI as first result for natural queries
       const askAiCmd = availableCommands.find(c => c.id === 'ask-ai')
       const otherResults = combinedResults.filter(item => item.id !== 'ask-ai')
       setResults(askAiCmd ? [askAiCmd, ...otherResults] : otherResults)
@@ -601,26 +559,17 @@ export default function App() {
     const input = document.getElementById('global-input')
     if (input) {
       input.focus()
-      // Move cursor to end
       input.setSelectionRange(input.value.length, input.value.length)
     }
   }, [])
 
-  // Auto-submit AI queries after 650ms of inactivity
   useEffect(() => {
-    // Clear existing timeout
     if (autoSubmitTimeout) {
       clearTimeout(autoSubmitTimeout)
     }
 
-    // Only auto-submit if:
-    // 1. Query is not empty
-    // 2. Query length > 3 characters
-    // 3. Not showing quick answer (calculator/currency)
-    // 4. Not already showing AI response
     if (query.trim().length > 3 && !quickAnswer && !showAiResponse) {
       const timeout = setTimeout(() => {
-        // Check if query looks like an AI question
         const isAiQuery = query.length > 10 || /^(what|how|why|when|where|who|can|could|should|would|is|are|do|does|did|tell|explain|help|show|qual|como|porque|quando|onde|quem|pode|deve|é|são|faça|faz|ajuda|mostre)/i.test(query)
 
         if (isAiQuery) {
@@ -648,11 +597,9 @@ export default function App() {
         return
       }
 
-      // Handle launching installed apps
       if (command.isApp && command.appPath) {
         try {
           await window.electronAPI.launchApp(command.appPath)
-          // Hide window after launching app
           if (window.electronAPI && typeof window.electronAPI.hideWindow === 'function') {
             window.electronAPI.hideWindow()
           }
@@ -662,14 +609,12 @@ export default function App() {
         return
       }
 
-      // Handle search programs
       if (command.id === 'search-programs') {
         setShowProgramSearch(true)
         setShowClipboardHistory(false)
         setShowAiResponse(false)
         setQuery('')
         setProgramSearchQuery('')
-        // Auto-focus program search input
         setTimeout(() => {
           const programInput = document.getElementById('program-search-input')
           if (programInput) {
@@ -679,12 +624,10 @@ export default function App() {
         return
       }
 
-      // Handle continue conversation
       if (command.id === 'continue-conversation') {
         setShowAiResponse(true)
         setShowClipboardHistory(false)
         setQuery('')
-        // Auto-focus conversation input
         setTimeout(() => {
           const conversationInput = document.getElementById('conversation-input')
           if (conversationInput) {
@@ -703,7 +646,6 @@ export default function App() {
 
         const userMessage = query.trim()
 
-        // Add user message to conversation history
         setConversationHistory(prev => [...prev, {
           role: 'user',
           content: userMessage,
@@ -713,17 +655,15 @@ export default function App() {
         setIsAiLoading(true)
         setShowAiResponse(true)
         setAiResponse('')
-        setQuickAnswer(null) // Hide quick answer when showing full response
-        setQuery('') // Clear input after sending
+        setQuickAnswer(null)
+        setQuery('')
 
-        // Use the original query for a full, detailed response in Portuguese
         const fullPrompt = `Responda esta pergunta de forma breve e concisa, em no máximo 1-2 frases ${userMessage}`
         const result = await window.electronAPI.askAI(fullPrompt)
 
         setIsAiLoading(false)
 
         if (result.success) {
-          // Add AI response to conversation history
           setConversationHistory(prev => [...prev, {
             role: 'assistant',
             content: result.response,
@@ -744,12 +684,10 @@ export default function App() {
       }
 
       if (command.id === 'continue-conversation') {
-        // Only show if there's conversation history
         if (conversationHistory.length > 0) {
           setShowAiResponse(true)
           setShowClipboardHistory(false)
           setQuickAnswer(null)
-          // Focus the conversation input
           setTimeout(() => {
             const input = document.getElementById('conversation-input')
             if (input) input.focus()
@@ -763,7 +701,6 @@ export default function App() {
         setShowAiResponse(false)
         setQuickAnswer(null)
 
-        // Fetch clipboard history
         const result = await window.electronAPI.getClipboardHistory(50)
         if (result.success) {
           setClipboardHistory(result.history)
@@ -773,7 +710,6 @@ export default function App() {
         return
       }
 
-      // Handle window management commands
       if (command.id.startsWith('window-')) {
         const preset = command.id.replace('window-', '')
         const result = await window.electronAPI.resizeWindow(preset)
@@ -789,7 +725,6 @@ export default function App() {
       if (!result.success) {
         console.error('Command failed:', result.error)
       } else {
-        // Hide window after successful command (except AI)
         if (window.electronAPI && typeof window.electronAPI.hideWindow === 'function') {
           window.electronAPI.hideWindow()
         }
@@ -801,7 +736,6 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Don't handle keys when typing in input
       if (e.target.tagName === 'INPUT' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter' && e.key !== 'Escape') {
         return
       }
@@ -814,7 +748,6 @@ export default function App() {
         setSelectedIndex(prev => Math.max(prev - 1, 0))
       } else if (e.key === 'Enter') {
         e.preventDefault()
-        // If there's a quick answer showing, show full AI response
         if (quickAnswer && quickAnswer.type === 'ai') {
           const askAiCommand = commands.find(c => c.id === 'ask-ai')
           if (askAiCommand) {
@@ -835,7 +768,6 @@ export default function App() {
         } else if (showClipboardHistory) {
           setShowClipboardHistory(false)
           setQuery('')
-          // Refocus main input
           setTimeout(() => {
             const input = document.getElementById('global-input')
             if (input) input.focus()
@@ -844,7 +776,6 @@ export default function App() {
           setShowAiResponse(false)
           setAiResponse('')
           setQuery('')
-          // Refocus main input
           setTimeout(() => {
             const input = document.getElementById('global-input')
             if (input) input.focus()
@@ -860,7 +791,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [results, selectedIndex, run, showAiResponse, quickAnswer, showClipboardHistory])
 
-  // Update time ago text every second
   useEffect(() => {
     if (!quickAnswerTime) {
       setTimeAgo('')
@@ -884,7 +814,6 @@ export default function App() {
     return () => clearInterval(interval)
   }, [quickAnswerTime])
 
-  // Auto-scroll to latest message
   useEffect(() => {
     const messagesContainer = document.getElementById('conversation-messages')
     if (messagesContainer) {
@@ -892,7 +821,6 @@ export default function App() {
     }
   }, [conversationHistory, isAiLoading])
 
-  // Auto-focus conversation input when conversation opens
   useEffect(() => {
     if (showAiResponse && conversationHistory.length > 0) {
       setTimeout(() => {
@@ -1042,7 +970,6 @@ export default function App() {
                     e.preventDefault()
                     const userMessage = conversationInput.trim()
 
-                    // Add user message to conversation history
                     setConversationHistory(prev => [...prev, {
                       role: 'user',
                       content: userMessage,
@@ -1050,9 +977,8 @@ export default function App() {
                     }])
 
                     setIsAiLoading(true)
-                    setConversationInput('') // Clear input
+                    setConversationInput('')
 
-                    // Send to AI
                     const fullPrompt = `Responda esta pergunta de forma breve e concisa, em no máximo 1-2 frases ${userMessage}`
                     const result = await window.electronAPI.askAI(fullPrompt)
 
@@ -1074,7 +1000,6 @@ export default function App() {
                       }])
                     }
 
-                    // Refocus the input
                     setTimeout(() => {
                       const input = document.getElementById('conversation-input')
                       if (input) input.focus()

@@ -14,10 +14,9 @@ class ClipboardManager {
         this.lastClipboardImage = null
         this.pinnedItems = new Set()
 
-        // Sensitive patterns to ignore (passwords, credit cards, etc.)
         this.sensitivePatterns = [
-            /^[0-9]{13,19}$/, // Credit card numbers
-            /^[A-Z0-9]{20,}$/, // API keys
+            /^[0-9]{13,19}$/,
+            /^[A-Z0-9]{20,}$/,
             /password/i,
             /secret/i,
             /token/i
@@ -63,7 +62,6 @@ class ClipboardManager {
     isSensitive(text) {
         if (!text || typeof text !== 'string') return false
 
-        // Check against sensitive patterns
         for (const pattern of this.sensitivePatterns) {
             if (pattern.test(text)) {
                 return true
@@ -80,7 +78,6 @@ class ClipboardManager {
     startMonitoring() {
         console.log('Starting clipboard monitoring...')
 
-        // Check clipboard every 500ms
         this.checkInterval = setInterval(() => {
             this.checkClipboard()
         }, 500)
@@ -98,13 +95,11 @@ class ClipboardManager {
         try {
             const formats = clipboard.availableFormats()
 
-            // Check for text
             if (formats.includes('text/plain')) {
                 const text = clipboard.readText()
                 if (text && text !== this.lastClipboardText) {
                     this.lastClipboardText = text
 
-                    // Don't save if sensitive
                     if (!this.isSensitive(text)) {
                         this.addItem({
                             type: 'text',
@@ -118,13 +113,11 @@ class ClipboardManager {
                 }
             }
 
-            // Check for images
             if (formats.includes('image/png') || formats.includes('image/jpeg')) {
                 const image = clipboard.readImage()
                 if (!image.isEmpty()) {
                     const imageDataUrl = image.toDataURL()
 
-                    // Only add if different from last image
                     if (imageDataUrl !== this.lastClipboardImage) {
                         this.lastClipboardImage = imageDataUrl
 
@@ -141,11 +134,10 @@ class ClipboardManager {
                 }
             }
 
-            // Check for HTML
             if (formats.includes('text/html')) {
                 const html = clipboard.readHTML()
                 if (html && html !== this.lastClipboardText) {
-                    const text = clipboard.readText() // Also get plain text version
+                    const text = clipboard.readText()
                     if (text !== this.lastClipboardText) {
                         this.lastClipboardText = text
 
@@ -167,25 +159,20 @@ class ClipboardManager {
     }
 
     addItem(item) {
-        // Generate unique ID
         item.id = this.generateId()
 
-        // Check if item already exists (avoid duplicates)
         const exists = this.history.some(h =>
             h.type === item.type && h.content === item.content
         )
 
         if (exists) {
-            // Move to top if it exists
             this.history = this.history.filter(h =>
                 !(h.type === item.type && h.content === item.content)
             )
         }
 
-        // Add to beginning
         this.history.unshift(item)
 
-        // Limit history size (but keep pinned items)
         const pinnedItems = this.history.filter(h => this.pinnedItems.has(h.id))
         const unpinnedItems = this.history.filter(h => !this.pinnedItems.has(h.id))
 
@@ -230,7 +217,6 @@ class ClipboardManager {
     }
 
     clearHistory() {
-        // Keep pinned items
         this.history = this.history.filter(item => this.pinnedItems.has(item.id))
         this.saveHistory()
         return true

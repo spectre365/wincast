@@ -1,4 +1,4 @@
-# Raycast Clone (Electron + React)
+# Wincast
 
 A beautiful Raycast-style launcher built with Electron, React, and Vite. Features AI integration with Google's Gemini API.
 

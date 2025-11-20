@@ -1,4 +1,3 @@
-// Load environment variables from .env file
 require('dotenv').config()
 
 const { app, BrowserWindow, globalShortcut, ipcMain, nativeTheme, shell } = require('electron')
@@ -12,29 +11,19 @@ const SnippetsManager = require('./snippetsManager')
 const FileSearcher = require('./fileSearcher')
 const AppSearcher = require('./appSearcher')
 
-// Initialize clipboard manager
 const clipboardStorageDir = path.join(app.getPath('userData'), 'clipboard')
 const clipboardManager = new ClipboardManager(clipboardStorageDir)
 
-// Initialize window manager
 const windowManager = new WindowManager()
 
-// Initialize snippets manager
 const snippetsManager = new SnippetsManager()
 
-// Initialize file searcher
 const fileSearcher = new FileSearcher()
 
-// Initialize app searcher
 const appSearcher = new AppSearcher()
 
-// ============================================================================
-// CONFIGURATION - Gemini API key from environment variables
-// ============================================================================
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY
-// ============================================================================
 
-// Fix cache and GPU errors on Windows
 if (process.platform === 'win32') {
   app.commandLine.appendSwitch('disable-gpu')
   app.commandLine.appendSwitch('disable-gpu-sandbox')
@@ -43,7 +32,6 @@ if (process.platform === 'win32') {
   app.commandLine.appendSwitch('disable-features', 'UseChromeOSDirectVideoDecoder')
 }
 
-// Suppress GPU process errors
 app.commandLine.appendSwitch('disable-gpu-process-crash-limit')
 app.commandLine.appendSwitch('disable-background-networking')
 

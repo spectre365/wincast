@@ -11,14 +11,12 @@ class FileSearcher {
         this.updateRecentFiles()
     }
 
-    // Search files using PowerShell
     async searchFiles(query, limit = 20) {
         if (!query || query.trim().length < 2) {
             return []
         }
 
         try {
-            // Search in common directories
             const searchPaths = [
                 path.join(os.homedir(), 'Documents'),
                 path.join(os.homedir(), 'Downloads'),
@@ -35,7 +33,6 @@ class FileSearcher {
                     results.push(...files)
                     if (results.length >= limit) break
                 } catch (error) {
-                    // Directory might not exist or no permission
                     continue
                 }
             }
@@ -59,10 +56,8 @@ class FileSearcher {
 
                 const fullPath = path.join(dir, entry.name)
 
-                // Skip system/hidden files
                 if (entry.name.startsWith('.') || entry.name.startsWith('$')) continue
 
-                // Check if name matches query
                 if (entry.name.toLowerCase().includes(lowerQuery)) {
                     try {
                         const stats = await fs.stat(fullPath)
@@ -75,13 +70,11 @@ class FileSearcher {
                             icon: this.getFileIcon(entry.name, entry.isDirectory())
                         })
                     } catch (error) {
-                        // Skip files we can't access
                         continue
                     }
                 }
             }
         } catch (error) {
-            // Can't read directory
         }
 
         return results
@@ -94,7 +87,7 @@ class FileSearcher {
 
             const files = []
             for (const entry of entries.slice(0, 20)) {
-                if (entry.name.endsWith('.lnk')) continue // Skip shortcuts for now
+                if (entry.name.endsWith('.lnk')) continue
 
                 const fullPath = path.join(recentPath, entry.name)
                 try {
