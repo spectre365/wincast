@@ -1,15 +1,14 @@
 # Wincast
 
-A beautiful Raycast-style launcher built with Electron, React, and Vite. Features AI integration with Google's Gemini API.
+A beautiful Raycast-style launcher for Windows built with Electron, React, and Vite. Features AI integration with Google's Gemini API.
 
 ## Features
 
-- 🚀 Fast command launcher with fuzzy search
+- 🚀 Fast command launcher with fuzzy search (WIP)
 - 🤖 AI assistant powered by Google Gemini
-- ⌨️ Keyboard shortcuts (Ctrl+Space / Cmd+Space)
+- ⌨️ Keyboard shortcut (Ctrl+Space)
 - 🎨 Beautiful Raycast-inspired UI
 - 🔍 Smart command search
-- 💻 Cross-platform (Windows, macOS, Linux)
 
 ## Setup
 
@@ -51,7 +50,7 @@ A beautiful Raycast-style launcher built with Electron, React, and Vite. Feature
 
 ## Usage
 
-- Press **Ctrl+Space** (Windows/Linux) or **Cmd+Space** (macOS) to open the launcher
+- Press **Ctrl+Space**
 - Type to search commands or ask AI questions
 - Use **Arrow keys** to navigate
 - Press **Enter** to execute

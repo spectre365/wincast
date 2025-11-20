@@ -1,5 +1,5 @@
 {
-  "name": "raycast-clone",
+  "name": "wincast",
   "version": "0.1.0",
   "private": true,
   "main": "electron/main.js",
